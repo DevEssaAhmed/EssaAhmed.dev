@@ -35,7 +35,8 @@ const websiteJsonLd = {
   "@id": "https://essaahmed.dev/#website",
   name: "Essa Ahmed",
   url: "https://essaahmed.dev/",
-  description: "Portfolio of Essa Ahmed covering industrial engineering, quality improvement, data analytics, dashboards, and automation.",
+  description:
+    "Portfolio of Essa Ahmed, an Industrial & Systems Engineer focused on Workflow Automation, Supply Chain S&OP, and Decision Analytics.",
   inLanguage: "en",
 };
 
@@ -62,7 +63,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://essaahmed.dev"),
   title: "Essa Ahmed",
   description:
-    "Portfolio of Essa Ahmed, an industrial and manufacturing engineer working across quality improvement, data analytics, Power BI dashboards, and automation.",
+    "Portfolio of Essa Ahmed, an Industrial & Systems Engineer specializing in Workflow Automation, Supply Chain S&OP, and Decision Analytics.",
   applicationName: "Essa Ahmed",
   authors: [{ name: "Essa Ahmed" }],
   robots: {

@@ -1,5 +1,78 @@
+import { readFile } from "node:fs/promises";
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
+
+export const runtime = "nodejs";
+
+const PLUS_JAKARTA_SANS = '"Plus Jakarta Sans", system-ui, sans-serif';
+const JETBRAINS_MONO = '"JetBrains Mono", monospace';
+
+async function loadOgFonts() {
+  try {
+    const [
+      pjsRegular,
+      pjsSemiBold,
+      pjsBold,
+      pjsExtraBold,
+      jbMedium,
+      jbSemiBold,
+    ] = await Promise.all([
+      readFile(new URL("./fonts/PlusJakartaSans-Regular.ttf", import.meta.url)),
+      readFile(
+        new URL("./fonts/PlusJakartaSans-SemiBold.ttf", import.meta.url)
+      ),
+      readFile(new URL("./fonts/PlusJakartaSans-Bold.ttf", import.meta.url)),
+      readFile(
+        new URL("./fonts/PlusJakartaSans-ExtraBold.ttf", import.meta.url)
+      ),
+      readFile(new URL("./fonts/JetBrainsMono-Medium.ttf", import.meta.url)),
+      readFile(new URL("./fonts/JetBrainsMono-SemiBold.ttf", import.meta.url)),
+    ]);
+
+    return [
+      {
+        name: "Plus Jakarta Sans",
+        data: pjsRegular,
+        weight: 400 as const,
+        style: "normal" as const,
+      },
+      {
+        name: "Plus Jakarta Sans",
+        data: pjsSemiBold,
+        weight: 600 as const,
+        style: "normal" as const,
+      },
+      {
+        name: "Plus Jakarta Sans",
+        data: pjsBold,
+        weight: 700 as const,
+        style: "normal" as const,
+      },
+      {
+        name: "Plus Jakarta Sans",
+        data: pjsExtraBold,
+        weight: 800 as const,
+        style: "normal" as const,
+      },
+      {
+        name: "JetBrains Mono",
+        data: jbMedium,
+        weight: 500 as const,
+        style: "normal" as const,
+      },
+      {
+        name: "JetBrains Mono",
+        data: jbSemiBold,
+        weight: 600 as const,
+        style: "normal" as const,
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
+const ogFontsPromise = loadOgFonts();
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -9,6 +82,7 @@ export async function GET(req: NextRequest) {
     "Workflow Automation · Supply Chain & Demand Planning · Executive Analytics"
   ).slice(0, 180);
   const badge = (searchParams.get("badge") || "Portfolio").slice(0, 32);
+  const fonts = await ogFontsPromise;
 
   return new ImageResponse(
     (
@@ -24,7 +98,8 @@ export async function GET(req: NextRequest) {
           background:
             "linear-gradient(135deg, #111318 0%, #161922 55%, #0B0D12 100%)",
           color: "#f8fafc",
-          fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+          fontFamily: PLUS_JAKARTA_SANS,
+          fontWeight: 400,
         }}
       >
         <div
@@ -100,10 +175,24 @@ export async function GET(req: NextRequest) {
               </svg>
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontSize: "23px", fontWeight: 700, color: "#f8fafc" }}>
+              <span
+                style={{
+                  fontFamily: PLUS_JAKARTA_SANS,
+                  fontSize: "23px",
+                  fontWeight: 700,
+                  color: "#f8fafc",
+                }}
+              >
                 Essa Ahmed
               </span>
-              <span style={{ fontSize: "15px", color: "#94a3b8" }}>
+              <span
+                style={{
+                  fontFamily: JETBRAINS_MONO,
+                  fontSize: "15px",
+                  fontWeight: 500,
+                  color: "#94a3b8",
+                }}
+              >
                 essaahmed.dev
               </span>
             </div>
@@ -116,6 +205,7 @@ export async function GET(req: NextRequest) {
               background: "rgba(59, 130, 246, 0.14)",
               border: "1px solid rgba(96, 165, 250, 0.35)",
               color: "#93c5fd",
+              fontFamily: JETBRAINS_MONO,
               fontSize: "15px",
               fontWeight: 600,
               letterSpacing: "0.06em",
@@ -136,6 +226,7 @@ export async function GET(req: NextRequest) {
         >
           <div
             style={{
+              fontFamily: PLUS_JAKARTA_SANS,
               fontSize: title.length > 60 ? "48px" : "58px",
               fontWeight: 800,
               lineHeight: 1.12,
@@ -147,7 +238,9 @@ export async function GET(req: NextRequest) {
           </div>
           <div
             style={{
+              fontFamily: PLUS_JAKARTA_SANS,
               fontSize: "24px",
+              fontWeight: 400,
               lineHeight: 1.45,
               color: "#cbd5e1",
               maxWidth: "960px",
@@ -164,13 +257,21 @@ export async function GET(req: NextRequest) {
             justifyContent: "space-between",
             borderTop: "1px solid rgba(148, 163, 184, 0.18)",
             paddingTop: "24px",
+            fontFamily: JETBRAINS_MONO,
             fontSize: "17px",
+            fontWeight: 500,
             color: "#94a3b8",
             position: "relative",
           }}
         >
           <span>Automation · Supply Chain S&amp;OP · Analytics &amp; BI</span>
-          <span style={{ color: "#34d399", fontWeight: 600 }}>
+          <span
+            style={{
+              fontFamily: JETBRAINS_MONO,
+              color: "#34d399",
+              fontWeight: 600,
+            }}
+          >
             https://essaahmed.dev
           </span>
         </div>
@@ -179,6 +280,7 @@ export async function GET(req: NextRequest) {
     {
       width: 1200,
       height: 630,
+      fonts,
     }
   );
 }

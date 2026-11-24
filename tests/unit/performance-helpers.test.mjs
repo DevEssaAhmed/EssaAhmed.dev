@@ -12,6 +12,7 @@ import {
   DEFAULT_PUBLIC_PROFILE,
   normalizePublicProfile,
 } from "../../src/lib/profile-defaults.ts";
+import { hasStoredSupabaseAuthToken } from "../../src/lib/auth-storage.ts";
 
 test("isOptimizableImageSrc excludes SVGs, data/blob/protocol-relative URLs, and unconfigured hosts", () => {
   assert.equal(isOptimizableImageSrc("/placeholder.svg"), false);
@@ -109,4 +110,41 @@ test("normalizePublicProfile upgrades legacy placeholder titles and invalid stat
     normalizePublicProfile(null).created_at,
     DEFAULT_PUBLIC_PROFILE.created_at
   );
+});
+
+const createMockStorage = (keys) => ({
+  get length() {
+    return keys.length;
+  },
+  key(index) {
+    return keys[index] ?? null;
+  },
+});
+
+test("hasStoredSupabaseAuthToken detects persisted and chunked Supabase auth keys safely", () => {
+  assert.equal(hasStoredSupabaseAuthToken(undefined), false);
+  assert.equal(hasStoredSupabaseAuthToken(null), false);
+  assert.equal(hasStoredSupabaseAuthToken(createMockStorage([])), false);
+  assert.equal(
+    hasStoredSupabaseAuthToken(createMockStorage(["theme", "recent-search", "sb-foo"])),
+    false
+  );
+  assert.equal(
+    hasStoredSupabaseAuthToken(createMockStorage(["theme", "sb-xyz-auth-token"])),
+    true
+  );
+  assert.equal(
+    hasStoredSupabaseAuthToken(createMockStorage(["sb-xyz-auth-token.0", "sb-xyz-auth-token.1"])),
+    true
+  );
+
+  const throwingStorage = {
+    get length() {
+      throw new Error("SecurityError");
+    },
+    key() {
+      throw new Error("SecurityError");
+    },
+  };
+  assert.equal(hasStoredSupabaseAuthToken(throwingStorage), false);
 });

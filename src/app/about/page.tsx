@@ -6,12 +6,13 @@ export const revalidate = 120;
 
 export const metadata = buildPageMetadata({
   title: "About",
-  description: "Learn about Essa Ahmed, an industrial and manufacturing engineer focused on quality improvement, data analytics, Power BI dashboards, and operations.",
+  description:
+    "Learn about Essa Ahmed, an Industrial & Systems Engineer specializing in Workflow Automation, Supply Chain S&OP & Decision Analytics.",
   path: "/about",
 });
 
 export default async function Page() {
-  const { profile: data } = await getPublicSiteShellData();
+  const { profile: data, availability } = await getPublicSiteShellData();
 
   const person: any = data || {};
   const sameAs = Array.from(
@@ -42,7 +43,7 @@ export default async function Page() {
       ...(person.title ? { jobTitle: person.title } : {}),
       description:
         person.bio ||
-        "Industrial and manufacturing engineering, quality improvement, data analytics, Power BI dashboards, and automation.",
+        "Workflow Automation, Supply Chain S&OP & Decision Analytics",
       sameAs,
       image: "https://essaahmed.dev/avatar-3d-persona.png",
     },
@@ -56,7 +57,10 @@ export default async function Page() {
           __html: JSON.stringify(profileJsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <AboutPage initialProfile={data || undefined} />
+      <AboutPage
+        initialProfile={data || undefined}
+        hasProjects={availability.projectsCount > 0}
+      />
     </>
   );
 }

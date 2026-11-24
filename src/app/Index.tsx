@@ -1,33 +1,33 @@
-"use client";
-
-import { useState } from "react";
-import { ArrowRight, ExternalLink, Mail, Check, Copy, Github, Linkedin } from "lucide-react";
+import { ArrowRight, ExternalLink, Mail, Github, Linkedin } from "lucide-react";
 import Link from "next/link";
 import Navigation from "@/components/Navigation";
 import OptimizedFooter from "@/components/OptimizedFooter";
+import CopyEmailButton from "@/components/CopyEmailButton";
 import HeroSystemDiagram from "@/components/home/HeroSystemDiagram";
 import FeaturedWork from "@/components/home/FeaturedWork";
 import CapabilitiesSection from "@/components/home/CapabilitiesSection";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
-import { useProfile } from "@/contexts/ProfileContext";
 import { extractArticleExternalMeta } from "@/data/externalArticlesStore";
 import { formatDateUTC } from "@/lib/date";
+import {
+  DEFAULT_PUBLIC_PROFILE,
+  type PublicProfile,
+} from "@/lib/profile-defaults";
 
 interface IndexProps {
+  profile?: PublicProfile;
   initialProjects?: any[];
   initialProjectCategories?: string[];
   initialArticles?: any[];
 }
 
 const Index = ({
+  profile = DEFAULT_PUBLIC_PROFILE,
   initialProjects = [],
   initialProjectCategories = [],
   initialArticles = [],
 }: IndexProps) => {
-  const { profile } = useProfile();
-  const [copiedEmail, setCopiedEmail] = useState(false);
-
   const displayName = profile?.name || "Essa Ahmed";
   const email = profile?.email || "essaahmedsiddiqui@gmail.com";
   const githubUrl = profile?.github_url || "https://github.com/DevEssaAhmed";
@@ -35,14 +35,6 @@ const Index = ({
 
   // Strictly use real published articles from Supabase (hide section if 0 published articles)
   const publishedArticles = (initialArticles || []).slice(0, 3);
-
-  const handleCopyEmail = () => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(email);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2000);
-    }
-  };
 
   return (
     <div className="bg-surface text-on-surface antialiased relative min-h-screen selection:bg-primary/20 selection:text-primary overflow-x-clip flex flex-col justify-between transition-colors duration-200">
@@ -360,18 +352,10 @@ const Index = ({
                   <span>Get in touch</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </a>
-                <button
-                  type="button"
+                <CopyEmailButton
+                  email={email}
                   className="bg-white/10 hover:bg-white/15 border border-white/15 text-inverse-on-surface dark:bg-surface-container dark:hover:bg-surface-container-high dark:border-outline-variant/40 dark:text-on-surface font-code text-label-md px-5 py-3 rounded-full hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-inverse-surface dark:focus-visible:ring-offset-surface"
-                  onClick={handleCopyEmail}
-                >
-                  <span>{copiedEmail ? "Copied to clipboard!" : email}</span>
-                  {copiedEmail ? (
-                    <Check className="w-4 h-4 text-emerald-400 dark:text-secondary" />
-                  ) : (
-                    <Copy className="w-4 h-4 text-inverse-on-surface/70 dark:text-outline" />
-                  )}
-                </button>
+                />
               </div>
             </div>
             </div>

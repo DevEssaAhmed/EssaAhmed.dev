@@ -51,62 +51,125 @@ function ShowcaseAvatar({
     const handleChange = () => {
       stateRef.current.reducedMotion = mq.matches;
       if (mq.matches) {
+        stopLoop();
         if (haloLayerRef.current) {
           haloLayerRef.current.style.transform = "translate3d(0px, 0px, 0)";
         }
         if (figureLayerRef.current) {
           figureLayerRef.current.style.transform = "translateZ(0px)";
         }
+      } else {
+        startLoop();
       }
     };
 
     mq.addEventListener("change", handleChange);
 
     let rafId = 0;
-    const startTime = performance.now();
+    let isVisible = typeof IntersectionObserver === "undefined";
+    let elapsedMs = 0;
+    let lastTickTime: number | null = null;
 
     const tick = (now: number) => {
       const s = stateRef.current;
-      if (!document.hidden && !s.reducedMotion) {
-        const t = (now - startTime) * 0.001;
-        if (!s.hovering) {
-          s.targetRy = Math.sin(t * 0.85) * 3.5;
-          s.targetRx = Math.cos(t * 0.65) * 2.2;
-          s.targetFloatY = Math.sin(t * 1.4) * 3;
-        } else {
-          s.targetFloatY = -2;
-        }
+      if (!isVisible || document.hidden || s.reducedMotion) {
+        rafId = 0;
+        lastTickTime = null;
+        return;
+      }
 
-        s.impulse *= 0.86;
-        if (Math.abs(s.impulse) < 0.05) s.impulse = 0;
+      if (lastTickTime === null) {
+        lastTickTime = now;
+      }
+      elapsedMs += Math.max(0, now - lastTickTime);
+      lastTickTime = now;
 
-        const targetRyWithImpulse = s.targetRy + s.impulse;
-        s.currentRx += (s.targetRx - s.currentRx) * 0.12;
-        s.currentRy += (targetRyWithImpulse - s.currentRy) * 0.12;
-        s.currentFloatY += (s.targetFloatY - s.currentFloatY) * 0.1;
+      const t = elapsedMs * 0.001;
+      if (!s.hovering) {
+        s.targetRy = Math.sin(t * 0.85) * 3.5;
+        s.targetRx = Math.cos(t * 0.65) * 2.2;
+        s.targetFloatY = Math.sin(t * 1.4) * 3;
+      } else {
+        s.targetFloatY = -2;
+      }
 
-        if (haloLayerRef.current) {
-          haloLayerRef.current.style.transform = `translate3d(${(
-            -s.currentRy * 0.8
-          ).toFixed(2)}px, ${(s.currentRx * 0.6).toFixed(2)}px, 0)`;
-        }
-        if (figureLayerRef.current) {
-          figureLayerRef.current.style.transform = `translate3d(0, ${(
-            s.currentFloatY -
-            Math.abs(s.impulse) * 0.25
-          ).toFixed(2)}px, 0) rotateX(${s.currentRx.toFixed(
-            2
-          )}deg) rotateY(${s.currentRy.toFixed(2)}deg)`;
-        }
+      s.impulse *= 0.86;
+      if (Math.abs(s.impulse) < 0.05) s.impulse = 0;
+
+      const targetRyWithImpulse = s.targetRy + s.impulse;
+      s.currentRx += (s.targetRx - s.currentRx) * 0.12;
+      s.currentRy += (targetRyWithImpulse - s.currentRy) * 0.12;
+      s.currentFloatY += (s.targetFloatY - s.currentFloatY) * 0.1;
+
+      if (haloLayerRef.current) {
+        haloLayerRef.current.style.transform = `translate3d(${(
+          -s.currentRy * 0.8
+        ).toFixed(2)}px, ${(s.currentRx * 0.6).toFixed(2)}px, 0)`;
+      }
+      if (figureLayerRef.current) {
+        figureLayerRef.current.style.transform = `translate3d(0, ${(
+          s.currentFloatY -
+          Math.abs(s.impulse) * 0.25
+        ).toFixed(2)}px, 0) rotateX(${s.currentRx.toFixed(
+          2
+        )}deg) rotateY(${s.currentRy.toFixed(2)}deg)`;
       }
 
       rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    function stopLoop() {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      lastTickTime = null;
+    }
+
+    function startLoop() {
+      if (
+        rafId !== 0 ||
+        !isVisible ||
+        document.hidden ||
+        stateRef.current.reducedMotion
+      ) {
+        return;
+      }
+      lastTickTime = null;
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined" && containerRef.current) {
+      observer = new IntersectionObserver((entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      });
+      observer.observe(containerRef.current);
+    } else {
+      startLoop();
+    }
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       mq.removeEventListener("change", handleChange);
     };
   }, []);

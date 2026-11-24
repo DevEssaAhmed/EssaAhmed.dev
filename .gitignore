@@ -61,3 +61,6 @@ tmp/
 temp/
 coverage/
 TEST_EXECUTION_REPORT.md
+
+# Large local video recordings
+*.mp4

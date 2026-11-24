@@ -7,7 +7,6 @@ import React, {
   useEffect,
   useCallback,
 } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import {
   DEFAULT_PUBLIC_PROFILE,
   FULL_PROFILE_COLUMNS,
@@ -54,6 +53,7 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({
       setLoading(true);
       setError(null);
 
+      const { supabase } = await import("@/integrations/supabase/client");
       const { data, error } = includeAbout
         ? await supabase
             .from("profile")
@@ -90,6 +90,7 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({
   const updateProfile = async (updates: any) => {
     try {
       setError(null);
+      const { supabase } = await import("@/integrations/supabase/client");
       if (!profile) {
         const profileData = {
           name: updates.name || "New User",

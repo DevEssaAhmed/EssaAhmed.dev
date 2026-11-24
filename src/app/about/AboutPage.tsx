@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import {
   ArrowRight,
   Mail,
@@ -11,35 +8,33 @@ import {
   Package,
   LineChart,
   CheckCircle2,
-  Check,
-  Copy,
 } from "lucide-react";
 import Link from "next/link";
 import Navigation from "@/components/Navigation";
 import OptimizedFooter from "@/components/OptimizedFooter";
+import CopyEmailButton from "@/components/CopyEmailButton";
 import { InteractiveAvatar3D } from "@/components/InteractiveAvatar3D";
-import { useProfile } from "@/contexts/ProfileContext";
-import { useContentAvailability } from "@/contexts/ContentAvailabilityContext";
+import {
+  DEFAULT_PUBLIC_PROFILE,
+  type PublicProfile,
+} from "@/lib/profile-defaults";
 
-export default function AboutPage({ initialProfile }: { initialProfile?: any } = {}) {
-  const { profile: contextProfile } = useProfile();
-  const profile = initialProfile || contextProfile;
-  const { hasProjects } = useContentAvailability();
-  const [copied, setCopied] = useState(false);
+interface AboutPageProps {
+  initialProfile?: PublicProfile;
+  hasProjects?: boolean;
+}
+
+export default function AboutPage({
+  initialProfile = DEFAULT_PUBLIC_PROFILE,
+  hasProjects = true,
+}: AboutPageProps = {}) {
+  const profile = initialProfile;
 
   const displayName = profile?.name || "Essa Ahmed";
   const email = profile?.email || "essaahmedsiddiqui@gmail.com";
   const githubUrl = profile?.github_url || "https://github.com/DevEssaAhmed";
   const linkedinUrl = profile?.linkedin_url || "https://www.linkedin.com/in/essa-ahmed";
   const location = profile?.location || "Karachi / Lahore, Pakistan (UTC+5, Async Ready)";
-
-  const handleCopyEmail = () => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-surface text-on-surface selection:bg-primary/30 selection:text-primary flex flex-col justify-between transition-colors duration-200">
@@ -449,18 +444,10 @@ export default function AboutPage({ initialProfile }: { initialProfile?: any } =
                   <span>Get in touch</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </a>
-                <button
-                  type="button"
+                <CopyEmailButton
+                  email={email}
                   className="bg-white/10 hover:bg-white/15 border border-white/15 text-inverse-on-surface dark:bg-surface-container dark:hover:bg-surface-container-high dark:border-outline-variant/40 dark:text-on-surface font-code text-label-md px-5 py-3 rounded-full hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-inverse-surface dark:focus-visible:ring-offset-surface"
-                  onClick={handleCopyEmail}
-                >
-                  <span>{copied ? "Copied to clipboard!" : email}</span>
-                  {copied ? (
-                    <Check className="w-4 h-4 text-emerald-400 dark:text-secondary" />
-                  ) : (
-                    <Copy className="w-4 h-4 text-inverse-on-surface/70 dark:text-outline" />
-                  )}
-                </button>
+                />
               </div>
             </div>
           </div>

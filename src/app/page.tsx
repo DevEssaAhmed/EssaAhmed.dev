@@ -1,13 +1,14 @@
 import Index from "./Index";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { buildPageMetadata } from "@/lib/metadata";
+import { getPublicSiteShellData } from "@/lib/site-data";
 
 export const revalidate = 120;
 
 export const metadata = buildPageMetadata({
   title: "Essa Ahmed",
   description:
-    "Explore industrial engineering, quality improvement, Power BI dashboards, data analytics, and automation projects by Essa Ahmed.",
+    "Explore workflow automation, supply chain S&OP demand planning, and executive decision analytics case studies by Essa Ahmed.",
   path: "/",
 });
 
@@ -17,10 +18,12 @@ export default async function Page() {
   // Keep the primary project query independent of optional relationship
   // embedding. Tags already live on projects.tags in the current database.
   const [
+    { profile },
     { data: projectsData, error: projectsError },
     { data: categoriesData, error: categoriesError },
     { data: articlesData, error: articlesError },
   ] = await Promise.all([
+    getPublicSiteShellData(),
     supabase
       .from("projects")
       .select(
@@ -76,6 +79,7 @@ export default async function Page() {
 
   return (
     <Index
+      profile={profile}
       initialProjects={formattedProjects}
       initialProjectCategories={formattedCategories}
       initialArticles={articlesData ?? []}

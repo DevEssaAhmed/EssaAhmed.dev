@@ -7,7 +7,6 @@ import React, {
   useEffect,
   useCallback,
 } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { isPublicTravelHighlight } from "@/data/travelVisibility";
 import {
   DEFAULT_CONTENT_AVAILABILITY_COUNTS,
@@ -56,6 +55,7 @@ export function ContentAvailabilityProvider({
 
   const refreshAvailability = useCallback(async () => {
     try {
+      const { supabase } = await import("@/integrations/supabase/client");
       const [projectsRes, blogsRes, travelRes] = await Promise.all([
         supabase.from("projects").select("id", { count: "exact", head: true }),
         supabase
