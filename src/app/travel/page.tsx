@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import TravelPage from "./TravelPage";
 import { getSupabaseServer } from "@/lib/supabase-server";
+import { isPlaceholderSupabaseConfig } from "@/lib/supabase-config";
 import { buildPageMetadata } from "@/lib/metadata";
 import { normalizeTravelRow } from "@/data/travelData";
 import { isPublicTravelHighlight } from "@/data/travelVisibility";
@@ -20,6 +21,10 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function Page() {
+  if (isPlaceholderSupabaseConfig()) {
+    notFound();
+  }
+
   const supabase = getSupabaseServer();
   const { data, error } = await supabase
     .from("travel_highlights")

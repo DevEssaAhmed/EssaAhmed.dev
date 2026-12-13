@@ -31,6 +31,7 @@ import {
   cleanMarkdownExcerpt,
   formatDisplayTag,
 } from "../../src/lib/clean-markdown.ts";
+import { isPlaceholderSupabaseConfig } from "../../src/lib/supabase-config.ts";
 
 test("parseDateUTC anchors YYYY-MM-DD dates to UTC midnight and handles invalid inputs", () => {
   const dateOnly = parseDateUTC("2025-03-01");
@@ -427,4 +428,43 @@ test("formatDisplayTag normalizes acronyms, hyphenated lowercase tags, and prese
   assert.equal(formatDisplayTag("Quality Assurance"), "Quality Assurance");
   assert.equal(formatDisplayTag("Snowflake"), "Snowflake");
   assert.equal(formatDisplayTag("supply-chain"), "Supply Chain");
+});
+
+test("isPlaceholderSupabaseConfig detects missing and CI/template placeholder credentials", () => {
+  assert.equal(isPlaceholderSupabaseConfig({}), true);
+  assert.equal(
+    isPlaceholderSupabaseConfig({
+      NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "dummy_key",
+    }),
+    true
+  );
+  assert.equal(
+    isPlaceholderSupabaseConfig({
+      NEXT_PUBLIC_SUPABASE_URL: "https://your-project-id.supabase.co",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_your-key",
+    }),
+    true
+  );
+  assert.equal(
+    isPlaceholderSupabaseConfig({
+      NEXT_PUBLIC_SUPABASE_URL: "https://abcdef123456.supabase.co",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "dummy_key",
+    }),
+    true
+  );
+  assert.equal(
+    isPlaceholderSupabaseConfig({
+      NEXT_PUBLIC_SUPABASE_URL: "https://abcdef123456.supabase.co",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_real_key_123",
+    }),
+    false
+  );
+  assert.equal(
+    isPlaceholderSupabaseConfig({
+      NEXT_PUBLIC_SUPABASE_URL: "https://abcdef123456.supabase.co",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+    }),
+    false
+  );
 });
