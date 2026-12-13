@@ -1,4 +1,5 @@
 import { ArrowRight, ExternalLink, Mail, Github, Linkedin } from "lucide-react";
+import { Action } from "@/components/ui/Action";
 import Link from "next/link";
 import Navigation from "@/components/Navigation";
 import OptimizedFooter from "@/components/OptimizedFooter";
@@ -51,7 +52,7 @@ const Index = ({
       <main id="main-content" tabIndex={-1} className="w-full flex-1 relative z-10">
         {/* 2. ASYMMETRIC HERO SECTION */}
         <section
-          className="max-w-[1080px] mx-auto pt-12 md:pt-16 pb-16 md:pb-20 px-6"
+          className="home-section"
           id="home"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -87,20 +88,16 @@ const Index = ({
               {/* Action Buttons Row */}
               <div className="flex flex-wrap items-center gap-3.5 pt-1 animate-fade-in animate-stagger-1">
                 {initialProjects.length > 0 && (
-                  <a
-                    className="group text-surface bg-on-surface font-label-md text-label-md font-semibold px-6 py-3 rounded-full hover:opacity-90 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                    href="#projects"
-                  >
-                    <span>Explore Work</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                  </a>
+                  <Action>
+                    <a className="group" href="#projects">
+                      <span>Explore Work</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                    </a>
+                  </Action>
                 )}
-                <Link
-                  className="bg-surface-container-lowest dark:bg-surface-container border border-outline-variant/65 dark:border-outline-variant/40 text-on-surface font-label-md text-label-md px-5 py-3 rounded-full hover:bg-surface-container-high hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                  href="/about"
-                >
-                  About &amp; Experience
-                </Link>
+                <Action variant="secondary">
+                  <Link href="/about">About &amp; Experience</Link>
+                </Action>
                 <span
                   aria-hidden="true"
                   className="hidden sm:block h-5 w-px bg-outline-variant/45 mx-0.5"
@@ -184,7 +181,7 @@ const Index = ({
 
         {/* 5. LATEST WRITING (Dynamically hidden when 0 published articles in Supabase) */}
         {publishedArticles.length > 0 && (
-          <section className="max-w-[1080px] mx-auto py-16 md:py-20 px-6" id="articles">
+          <section className="home-section" id="articles">
             <ScrollReveal>
               <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-outline-variant/30 mb-10 gap-4">
                 <div>
@@ -208,7 +205,7 @@ const Index = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {publishedArticles.map((article) => {
+                {publishedArticles.map((article, index) => {
                   const extMeta = extractArticleExternalMeta(article);
                   const isExternal = extMeta.isExternal && Boolean(extMeta.externalUrl);
                   const platform = extMeta.platform || "On Site";
@@ -267,28 +264,29 @@ const Index = ({
                   );
 
                   return (
-                    <SpotlightCard
-                      key={article.id}
-                      className="rounded-2xl card-elevated card-interactive border h-full"
-                    >
-                      {isExternal ? (
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-6 flex flex-col justify-between h-full group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                        >
-                          {cardInner}
-                        </a>
-                      ) : (
-                        <Link
-                          href={href}
-                          className="p-6 flex flex-col justify-between h-full group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                        >
-                          {cardInner}
-                        </Link>
-                      )}
-                    </SpotlightCard>
+                    <ScrollReveal key={article.id} delay={index * 0.055}>
+                      <SpotlightCard
+                        className="rounded-2xl card-elevated card-interactive border h-full"
+                      >
+                        {isExternal ? (
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-6 flex flex-col justify-between h-full group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                          >
+                            {cardInner}
+                          </a>
+                        ) : (
+                          <Link
+                            href={href}
+                            className="p-6 flex flex-col justify-between h-full group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                          >
+                            {cardInner}
+                          </Link>
+                        )}
+                      </SpotlightCard>
+                    </ScrollReveal>
                   );
                 })}
               </div>
@@ -297,7 +295,7 @@ const Index = ({
         )}
 
         {/* 6. INVERTED HIGH-CONTRAST CTA BANNER */}
-        <section className="max-w-[1080px] mx-auto py-16 md:py-20 px-6" id="contact">
+        <section className="home-section" id="contact">
           <ScrollReveal>
             <div className="rounded-2xl bg-inverse-surface text-inverse-on-surface dark:bg-surface-container-low dark:text-on-surface border border-on-surface/10 dark:border-outline-variant/40 p-8 sm:p-12 md:p-14 text-center relative overflow-hidden shadow-xl">
               <div
@@ -345,13 +343,12 @@ const Index = ({
                 Available for supply chain analytics advisory, custom Python workflow automation, and high-impact executive BI engineering.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
-                <a
-                  className="group bg-surface text-on-surface dark:bg-on-surface dark:text-surface font-label-md text-label-md font-semibold px-6 py-3 rounded-full hover:opacity-90 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center gap-2 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-inverse-surface dark:focus-visible:ring-offset-surface"
-                  href={`mailto:${email}`}
-                >
-                  <span>Get in touch</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </a>
+                <Action variant="inverse">
+                  <a className="group" href={`mailto:${email}`}>
+                    <span>Get in touch</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </a>
+                </Action>
                 <CopyEmailButton
                   email={email}
                   className="bg-white/10 hover:bg-white/15 border border-white/15 text-inverse-on-surface dark:bg-surface-container dark:hover:bg-surface-container-high dark:border-outline-variant/40 dark:text-on-surface font-code text-label-md px-5 py-3 rounded-full hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-inverse-surface dark:focus-visible:ring-offset-surface"

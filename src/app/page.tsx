@@ -1,3 +1,4 @@
+import { projectCardOrder } from "@/lib/project-highlights";
 import Index from "./Index";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { buildPageMetadata } from "@/lib/metadata";
@@ -68,12 +69,15 @@ export default async function Page() {
     (categoriesData ?? []).map((category) => [category.id, category.name])
   );
 
-  const formattedProjects = (projectsData ?? []).map((project) => ({
-    ...project,
-    category:
-      categoryNames.get(project.category_id ?? "") ?? "Uncategorized",
-    tags: Array.isArray(project.tags) ? project.tags : [],
-  }));
+  const formattedProjects = (projectsData ?? [])
+    .slice()
+    .sort((a, b) => projectCardOrder(a) - projectCardOrder(b))
+    .map((project) => ({
+      ...project,
+      category:
+        categoryNames.get(project.category_id ?? "") ?? "Uncategorized",
+      tags: Array.isArray(project.tags) ? project.tags : [],
+    }));
 
   const formattedCategories = (categoriesData ?? []).map((category) => category.name);
 

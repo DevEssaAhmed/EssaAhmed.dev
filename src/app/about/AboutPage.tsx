@@ -9,6 +9,7 @@ import {
   LineChart,
   CheckCircle2,
 } from "lucide-react";
+import { Action } from "@/components/ui/Action";
 import Link from "next/link";
 import Navigation from "@/components/Navigation";
 import OptimizedFooter from "@/components/OptimizedFooter";
@@ -40,7 +41,7 @@ export default function AboutPage({
     <div className="min-h-screen bg-surface text-on-surface selection:bg-primary/30 selection:text-primary flex flex-col justify-between transition-colors duration-200">
       <Navigation />
 
-      <main id="main-content" tabIndex={-1} className="max-w-[1080px] w-full mx-auto px-6 py-12 md:py-16 space-y-16">
+      <main id="main-content" tabIndex={-1} className="page-shell space-y-16">
         {/* SECTION 1: HERO & IDENTITY */}
         <section id="overview" className="scroll-mt-28 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start pb-12 border-b border-outline-variant/30">
           {/* Left Column: Narrative */}
@@ -63,20 +64,16 @@ export default function AboutPage({
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2 animate-fade-in animate-stagger-1">
-              <a
-                href={`mailto:${email}`}
-                className="group px-6 py-3 rounded-full bg-on-surface text-surface font-label-md text-label-md font-semibold hover:opacity-90 hover:-translate-y-0.5 active:translate-y-0 transition-all inline-flex items-center gap-2 shadow-sm"
-              >
-                <span>Initiate Consultation</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-              </a>
+              <Action>
+                <a href={`mailto:${email}`} className="group">
+                  <span>Initiate Consultation</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </a>
+              </Action>
               {hasProjects && (
-                <Link
-                  href="/projects"
-                  className="px-5 py-3 rounded-full bg-surface-container-lowest dark:bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/55 dark:border-outline-variant/40 text-on-surface font-label-md text-label-md hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-sm"
-                >
-                  Explore Projects
-                </Link>
+                <Action variant="secondary">
+                  <Link href="/projects">Explore Projects</Link>
+                </Action>
               )}
               <a
                 className="w-11 h-11 rounded-full border border-outline-variant/55 dark:border-outline-variant/30 bg-surface-container-lowest dark:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:border-outline hover:-translate-y-0.5 transition-all"
@@ -437,13 +434,12 @@ export default function AboutPage({
                 Whether you need end-to-end automation pipelines, S&amp;OP demand models, or high-performance dimensional reporting engines—I architect solutions designed to scale reliably.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
-                <a
-                  className="group bg-surface text-on-surface dark:bg-on-surface dark:text-surface font-label-md text-label-md font-semibold px-6 py-3 rounded-full hover:opacity-90 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center gap-2 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-inverse-surface dark:focus-visible:ring-offset-surface"
-                  href={`mailto:${email}`}
-                >
-                  <span>Get in touch</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </a>
+                <Action variant="inverse">
+                  <a className="group" href={`mailto:${email}`}>
+                    <span>Get in touch</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </a>
+                </Action>
                 <CopyEmailButton
                   email={email}
                   className="bg-white/10 hover:bg-white/15 border border-white/15 text-inverse-on-surface dark:bg-surface-container dark:hover:bg-surface-container-high dark:border-outline-variant/40 dark:text-on-surface font-code text-label-md px-5 py-3 rounded-full hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-inverse-surface dark:focus-visible:ring-offset-surface"

@@ -1,3 +1,4 @@
+import { projectCardOrder } from "@/lib/project-highlights";
 import ProjectsPage from "./ProjectsPage";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { buildPageMetadata } from "@/lib/metadata";
@@ -46,22 +47,25 @@ export default async function Page() {
     (categoriesData ?? []).map((category) => [category.id, category.name])
   );
 
-  const initialProjects = (projectsData ?? []).map((project) => ({
-    id: project.id,
-    title: project.title,
-    description: project.description,
-    image: project.image_url || "/placeholder.svg",
-    tags: Array.isArray(project.tags) ? project.tags : [],
-    category:
-      categoryNames.get(project.category_id ?? "") ?? "Uncategorized",
-    featured: Boolean(project.featured),
-    demoUrl: project.demo_url ?? undefined,
-    githubUrl: project.github_url ?? undefined,
-    demoVideoUrl: project.demo_video_url ?? undefined,
-    views: project.views ?? 0,
-    likes: project.likes ?? 0,
-    comments: project.comments ?? 0,
-  }));
+  const initialProjects = (projectsData ?? [])
+    .slice()
+    .sort((a, b) => projectCardOrder(a) - projectCardOrder(b))
+    .map((project) => ({
+      id: project.id,
+      title: project.title,
+      description: project.description,
+      image_url: project.image_url,
+      tags: Array.isArray(project.tags) ? project.tags : [],
+      category:
+        categoryNames.get(project.category_id ?? "") ?? "Uncategorized",
+      featured: Boolean(project.featured),
+      demoUrl: project.demo_url ?? undefined,
+      githubUrl: project.github_url ?? undefined,
+      demoVideoUrl: project.demo_video_url ?? undefined,
+      views: project.views ?? 0,
+      likes: project.likes ?? 0,
+      comments: project.comments ?? 0,
+    }));
 
   return <ProjectsPage initialProjects={initialProjects} />;
 }

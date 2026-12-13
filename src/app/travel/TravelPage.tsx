@@ -198,7 +198,7 @@ export default function TravelPage({ initialHighlights }: TravelPageProps) {
     <div className="min-h-screen bg-surface text-on-surface selection:bg-primary/30 selection:text-primary flex flex-col justify-between transition-colors duration-200">
       <Navigation />
 
-      <main id="main-content" tabIndex={-1} className="w-full pt-10 pb-20 px-4 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="page-shell">
         {/* 1. PAGE HEADER & STATS BAR */}
         <section className="max-w-[1080px] mx-auto space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">

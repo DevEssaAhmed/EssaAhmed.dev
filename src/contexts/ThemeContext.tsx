@@ -72,22 +72,19 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prevTheme) => {
-      const nextTheme = prevTheme === "dark" ? "light" : "dark";
-      hasExplicitPreference.current = true;
-      if (typeof window !== "undefined") {
-        document.documentElement.classList.remove("light", "dark");
-        document.documentElement.classList.add(nextTheme);
-        document.documentElement.style.colorScheme = nextTheme;
-        try {
-          localStorage.setItem("theme", nextTheme);
-        } catch {
-          // ignore
-        }
-      }
-      return nextTheme;
+    const next = theme === "dark" ? "light" : "dark";
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTheme(next);
+      return;
+    }
+    // Snapshot the final colors, without also interpolating every surface.
+    const root = document.documentElement;
+    const transition = document.startViewTransition(() => {
+      root.classList.add("switching-theme");
+      setTheme(next);
     });
-  }, []);
+    void transition.finished.finally(() => root.classList.remove("switching-theme"));
+  }, [setTheme, theme]);
 
   const contextValue = useMemo(
     () => ({ theme, toggleTheme, setTheme }),

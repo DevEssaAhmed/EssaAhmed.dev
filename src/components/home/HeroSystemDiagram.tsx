@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { AnimatePresence, m } from "framer-motion";
 import { ArrowUpRight, LineChart, Package, Zap } from "lucide-react";
 import { InteractiveAvatar3D } from "@/components/InteractiveAvatar3D";
 
@@ -16,297 +15,137 @@ const PIPELINE_STAGES = [
     index: "01",
     domainTag: "ETL",
     title: "Ingest & Automate",
-    detail: "ERP, spreadsheets & webhooks → Python / Airflow",
+    detail: "Check incoming orders and flag duplicates.",
     icon: Zap,
     iconClasses: "text-primary bg-primary/10 border-primary/20",
-    activeCardClasses:
-      "border-primary/50 bg-surface-container-lowest dark:bg-surface-container ring-1 ring-primary/20",
-    railClass: "bg-primary",
-    badgeClasses: "text-primary bg-primary/10 border-primary/25",
     trace: {
-      input: "erp_orders + supplier_asn",
-      engine: "Python + Airflow · schema check & dedup",
-      output: "clean_orders + Slack anomaly alert",
+      input: "ERP orders + shipping notices",
+      engine: "Python + Airflow",
+      output: "Clean orders + exception alerts",
     },
   },
   {
     index: "02",
-    domainTag: "STOCHASTIC",
+    domainTag: "S&OP",
     title: "Model & Forecast",
-    detail: "Multi-echelon S&OP demand, safety stock & vendor OTIF",
+    detail: "Estimate demand and set reorder points.",
     icon: Package,
     iconClasses: "text-secondary bg-secondary/10 border-secondary/20",
-    activeCardClasses:
-      "border-secondary/50 bg-surface-container-lowest dark:bg-surface-container ring-1 ring-secondary/20",
-    railClass: "bg-secondary",
-    badgeClasses: "text-secondary bg-secondary/10 border-secondary/25",
     trace: {
-      input: "90d demand (μ, σd) + PO lead (L, σL)",
-      engine: "SS = z · √(L·σd² + d̄²·σL²) → ROP",
-      output: "tiered SKU replenishment queue",
+      input: "Order history + lead times",
+      engine: "Safety stock model",
+      output: "Reorder queue by SKU",
     },
   },
   {
     index: "03",
     domainTag: "OLAP",
     title: "Decide & Monitor",
-    detail: "Dimensional star schemas → Executive Power BI",
+    detail: "Track supplier performance in Power BI.",
     icon: LineChart,
     iconClasses: "text-tertiary bg-tertiary/10 border-tertiary/20",
-    activeCardClasses:
-      "border-tertiary/50 bg-surface-container-lowest dark:bg-surface-container ring-1 ring-tertiary/20",
-    railClass: "bg-tertiary",
-    badgeClasses: "text-tertiary bg-tertiary/10 border-tertiary/25",
     trace: {
-      input: "fact_orders ⋈ dim_vendor ⋈ dim_date",
-      engine: "Star schema + DAX OTIF & fill-rate",
-      output: "Power BI cockpit · root-cause slice",
+      input: "Orders + supplier deliveries",
+      engine: "Power BI + DAX",
+      output: "On-time delivery + fill rates",
     },
   },
 ] as const;
 
-type StageIndex = (typeof PIPELINE_STAGES)[number]["index"];
+export default function HeroSystemDiagram({ name = "Essa Ahmed" }: HeroSystemDiagramProps) {
+  const [active, setActive] = useState(0);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const traceId = useId();
+  const selected = PIPELINE_STAGES[active];
 
-export default function HeroSystemDiagram({
-  avatarUrl: _avatarUrl,
-  name = "Essa Ahmed",
-}: HeroSystemDiagramProps) {
-  const [activeStage, setActiveStage] = useState<StageIndex>("01");
-
-  const selectedIdx = PIPELINE_STAGES.findIndex(
-    (stage) => stage.index === activeStage
-  );
-  const selectedStage =
-    PIPELINE_STAGES[selectedIdx >= 0 ? selectedIdx : 0];
-
-  const handleStageKeyDown = (
-    e: KeyboardEvent<HTMLButtonElement>,
-    idx: number
-  ) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      const next = PIPELINE_STAGES[(idx + 1) % PIPELINE_STAGES.length];
-      setActiveStage(next.index);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      const prev =
-        PIPELINE_STAGES[
-          (idx - 1 + PIPELINE_STAGES.length) % PIPELINE_STAGES.length
-        ];
-      setActiveStage(prev.index);
+  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const count = PIPELINE_STAGES.length;
+    let next: number;
+    switch (event.key) {
+      case "ArrowDown": next = (index + 1) % count; break;
+      case "ArrowUp": next = (index + count - 1) % count; break;
+      case "Home": next = 0; break;
+      case "End": next = count - 1; break;
+      default: return;
     }
-  };
+    event.preventDefault();
+    buttons.current[next]?.focus();
+    setActive(next);
+  }
 
   return (
-    <div
-      aria-label="Decision systems architecture overview"
-      className="relative rounded-2xl bg-surface-container-lowest dark:bg-surface-container-low border border-outline-variant/55 dark:border-outline-variant/35 shadow-sm overflow-hidden"
-    >
-      {/* Corner Drafting Crosshairs */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute top-1 left-1.5 font-code text-[10px] leading-none text-outline/45 z-20"
-      >
-        +
-      </span>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute top-1 right-1.5 font-code text-[10px] leading-none text-outline/45 z-20"
-      >
-        +
-      </span>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute bottom-1 left-1.5 font-code text-[10px] leading-none text-outline/45 z-20"
-      >
-        +
-      </span>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute bottom-1 right-1.5 font-code text-[10px] leading-none text-outline/45 z-20"
-      >
-        +
-      </span>
-
-      {/* Blueprint Header */}
-      <div className="px-5 py-3 border-b border-outline-variant/35 dark:border-outline-variant/25 bg-surface-container-low/65 dark:bg-surface-container/50 flex items-center justify-between gap-3">
-        <span className="font-code text-[11px] uppercase tracking-[0.14em] text-outline font-medium">
-          SYSTEM ARCHITECTURE
-        </span>
-        <span className="font-code text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-surface-container dark:bg-surface-container-high border border-outline-variant/40 dark:border-outline-variant/30 text-on-surface-variant">
-          3-STAGE PIPELINE
-        </span>
+    <section aria-label="Decision systems pipeline" className="pipeline card-elevated overflow-hidden border">
+      <div className="flex items-center justify-between gap-2 border-b border-outline-variant/40 px-4 py-3 sm:px-5">
+        <h2 className="font-code text-[11px] font-medium uppercase tracking-widest text-on-surface-variant">
+          System architecture
+        </h2>
+        <span className="font-code text-[11px] text-outline">0{active + 1} / 03</span>
+      </div>
+      <div className="pipeline-grid bg-grid-pattern p-3 sm:p-5">
+        {PIPELINE_STAGES.map(({ icon: Icon, ...stage }, index) => (
+          <div key={stage.index} className="pipeline-step">
+            <button
+              type="button"
+              ref={(button) => { buttons.current[index] = button; }}
+              aria-pressed={index === active}
+              aria-controls={traceId}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") setActive(index);
+              }}
+              onFocus={() => setActive(index)}
+              onClick={() => setActive(index)}
+              onKeyDown={(event) => navigate(event, index)}
+              className="pipeline-node relative flex w-full items-center gap-3 rounded-xl border p-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-3"
+            >
+              <span className={`grid size-8 shrink-0 place-items-center rounded-lg border sm:size-9 ${stage.iconClasses}`}>
+                <Icon className="size-4" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="flex items-center gap-2">
+                  <span className="font-code text-[11px] text-outline">{stage.index}</span>
+                  <span className="font-display text-sm font-semibold">{stage.title}</span>
+                </span>
+                <span className="mt-1 hidden text-xs leading-snug text-on-surface-variant sm:block">
+                  {stage.detail}
+                </span>
+              </span>
+            </button>
+            {index < PIPELINE_STAGES.length - 1 && (
+              <div className="pipeline-connector" aria-hidden="true" />
+            )}
+          </div>
+        ))}
       </div>
 
-      {/* Stage Stack over subtle architectural grid */}
-      <div className="relative p-5 bg-grid-pattern">
-        <div className="relative flex flex-col">
-          {PIPELINE_STAGES.map((stage, idx) => {
-            const Icon = stage.icon;
-            const isActive = stage.index === activeStage;
-            return (
-              <div key={stage.index}>
-                <button
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setActiveStage(stage.index)}
-                  onKeyDown={(e) => handleStageKeyDown(e, idx)}
-                  className={`relative w-full text-left rounded-xl border p-3.5 flex items-start gap-3.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
-                    isActive
-                      ? `${stage.activeCardClasses} shadow-sm`
-                      : "bg-surface-container-lowest/85 dark:bg-surface-container/55 border-outline-variant/40 dark:border-outline-variant/25 hover:border-outline-variant/75 dark:hover:border-outline-variant/45 opacity-85 hover:opacity-100"
-                  }`}
-                >
-                  {isActive && (
-                    <m.span
-                      layoutId="heroBlueprintActiveRail"
-                      aria-hidden="true"
-                      className={`absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r-full ${stage.railClass}`}
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    />
-                  )}
-                  <div
-                    className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${stage.iconClasses}`}
-                  >
-                    <Icon className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-code text-[11px] text-outline font-medium">
-                          {stage.index}
-                        </span>
-                        <span className="font-display text-sm font-semibold text-on-surface truncate">
-                          {stage.title}
-                        </span>
-                      </div>
-                      <span
-                        className={`font-code text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded border shrink-0 transition-opacity ${
-                          isActive
-                            ? `${stage.badgeClasses} opacity-100`
-                            : "border-transparent text-outline opacity-0"
-                        }`}
-                      >
-                        {stage.domainTag}
-                      </span>
-                    </div>
-                    <p className="font-body-md text-xs text-on-surface-variant mt-0.5 leading-relaxed">
-                      {stage.detail}
-                    </p>
-                  </div>
-                </button>
-                {idx < PIPELINE_STAGES.length - 1 && (
-                  <svg
-                    width="20"
-                    height="18"
-                    viewBox="0 0 20 18"
-                    className="ml-6 block"
-                    aria-hidden="true"
-                  >
-                    <line
-                      x1="10"
-                      y1="0"
-                      x2="10"
-                      y2="18"
-                      stroke="rgb(var(--stitch-outline-variant) / 0.5)"
-                      strokeWidth="1"
-                    />
-                    <line
-                      x1="10"
-                      y1="0"
-                      x2="10"
-                      y2="18"
-                      stroke={
-                        idx === 0
-                          ? "rgb(var(--stitch-primary))"
-                          : "rgb(var(--stitch-secondary))"
-                      }
-                      strokeWidth="1.5"
-                      strokeDasharray="4 8"
-                      className="animate-signal-flow"
-                    />
-                    <path
-                      d="M7 12L10 15L13 12"
-                      fill="none"
-                      stroke="rgb(var(--stitch-outline) / 0.65)"
-                      strokeWidth="1.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                )}
-              </div>
-            );
-          })}
+      <div id={traceId} aria-live="polite" aria-atomic="true" className="pipeline-trace bg-[#0d131f] px-4 py-3 font-code text-[11px] leading-4 text-slate-100 sm:px-5 sm:py-4">
+        <div key={selected.index} className="pipeline-readout">
+          <div className="mb-2 flex items-center justify-between text-slate-300">
+            <span className="uppercase tracking-widest">Stage {selected.index} · {selected.domainTag}</span>
+            <span aria-hidden="true" className="flex gap-1">
+              {PIPELINE_STAGES.map(({ index }, i) => (
+                <span key={index} className={`h-1 w-4 rounded-full ${i <= active ? "bg-emerald-300" : "bg-slate-600"}`} />
+              ))}
+            </span>
+          </div>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+            <dt className="uppercase text-slate-400">Input</dt>
+            <dd>{selected.trace.input}</dd>
+            <dt className="uppercase text-slate-400">Engine</dt>
+            <dd className="text-sky-200">{selected.trace.engine}</dd>
+            <dt className="uppercase text-slate-400">Output</dt>
+            <dd className="text-emerald-300">{selected.trace.output}</dd>
+          </dl>
         </div>
       </div>
-
-      {/* Recessed Obsidian Stage Trace Console */}
-      <div
-        aria-live="polite"
-        className="relative overflow-hidden bg-[#0D1117] text-slate-200 px-5 py-3.5 border-t border-outline-variant/40 dark:border-white/10"
-      >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 surface-grain" />
-        <AnimatePresence mode="wait" initial={false}>
-          <m.div
-            key={selectedStage.index}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
-            className="relative z-10 space-y-1.5"
-          >
-            <div className="flex items-center justify-between gap-2 pb-1">
-              <span className="font-code text-[10px] uppercase tracking-[0.14em] text-slate-400">
-                STAGE {selectedStage.index} · {selectedStage.domainTag}
-              </span>
-              <span className="font-code text-[10px] text-slate-300 truncate">
-                {selectedStage.title}
-              </span>
-            </div>
-            <div className="grid grid-cols-[56px_minmax(0,1fr)] gap-x-2.5 gap-y-1 font-code text-[11px]">
-              <span className="text-slate-400 uppercase">INPUT</span>
-              <span
-                className="text-slate-200 truncate"
-                title={selectedStage.trace.input}
-              >
-                {selectedStage.trace.input}
-              </span>
-              <span className="text-slate-400 uppercase">ENGINE</span>
-              <span
-                className="text-sky-300 truncate"
-                title={selectedStage.trace.engine}
-              >
-                {selectedStage.trace.engine}
-              </span>
-              <span className="text-slate-400 uppercase">OUTPUT</span>
-              <span
-                className="text-emerald-300 truncate"
-                title={selectedStage.trace.output}
-              >
-                {selectedStage.trace.output}
-              </span>
-            </div>
-          </m.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Identity & Decision Lab Footer */}
-      <div className="px-5 py-3 border-t border-outline-variant/35 dark:border-outline-variant/25 bg-surface-container-low/65 dark:bg-surface-container/45 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center justify-between gap-2 px-4 sm:px-5">
+        <div className="flex items-center gap-2 text-xs text-on-surface-variant">
           <InteractiveAvatar3D variant="badge" name={name} />
-          <span className="font-code text-[11px] text-on-surface-variant truncate">
-            Interactive blueprint · Inspect stages
-          </span>
+          Select a stage
         </div>
-        <Link
-          href="/lab"
-          className="inline-flex items-center gap-1 font-code text-[11px] font-semibold text-primary hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-        >
-          <span>S&amp;OP Lab</span>
-          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+        <Link href="/lab" className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary hover:underline">
+          S&amp;OP Lab <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
-    </div>
+    </section>
   );
 }

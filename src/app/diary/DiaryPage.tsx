@@ -19,6 +19,22 @@ import {
 type DiaryEntry = Database["public"]["Tables"]["diary_entries"]["Row"];
 type ViewMode = "year" | "timeline";
 
+function normalizeDiaryCopy(value: string | null | undefined): string {
+  return (value || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/[.!?]+$/, "")
+    .toLowerCase();
+}
+
+function hasDistinctDiaryBody(entry: DiaryEntry): boolean {
+  const body = normalizeDiaryCopy(entry.content);
+  if (!body) return false;
+  const title = normalizeDiaryCopy(entry.title);
+  if (!title) return true;
+  return body !== title;
+}
+
 interface DiaryPageProps {
   initialEntries?: DiaryEntry[];
   initialHasMore?: boolean;
@@ -129,7 +145,7 @@ export default function DiaryPage({
     <div className="min-h-screen bg-surface text-on-surface selection:bg-primary/30 selection:text-primary flex flex-col justify-between transition-colors duration-200">
       <Navigation />
 
-      <main id="main-content" tabIndex={-1} className="w-full max-w-[1080px] mx-auto px-6 py-12 md:py-16">
+      <main id="main-content" tabIndex={-1} className="page-shell">
         {/* SECTION 1: HERO & CONTROLS */}
         <section className="pb-8 border-b border-outline-variant/30">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -251,6 +267,7 @@ export default function DiaryPage({
                   <div className="space-y-4">
                     {yearEntries.map((entry) => {
                       const isExpanded = Boolean(expandedMap[entry.id]);
+                      const showBody = hasDistinctDiaryBody(entry);
                       const wordCount = (entry.content || "").trim().split(/\s+/).filter(Boolean).length;
                       const readMins = Math.max(1, Math.ceil(wordCount / 200));
 
@@ -260,17 +277,17 @@ export default function DiaryPage({
                           className="rounded-2xl card-elevated border p-6 sm:p-8"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <div className="flex items-center gap-2.5 text-xs font-code">
-                              <span className="px-2.5 py-1 rounded-md bg-primary/10 border border-primary/25 text-primary font-semibold">
+                            <div className="flex flex-wrap items-center gap-2 text-xs font-code">
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-primary/10 border border-primary/25 text-primary font-semibold whitespace-nowrap leading-none">
                                 {formatDateUTC(entry.entry_date, { month: "short", day: "2-digit", year: "numeric" }, entry.entry_date)}
                               </span>
                               {(entry as any).topic_tag && (
-                                <span className="px-2.5 py-1 rounded-md bg-surface-container border border-outline-variant/30 text-on-surface-variant">
+                                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-surface-container border border-outline-variant/30 text-on-surface-variant whitespace-nowrap leading-none">
                                   {(entry as any).topic_tag}
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-3 text-xs font-code text-outline">
+                            <div className="flex items-center gap-3 text-xs font-code text-outline whitespace-nowrap">
                               <span>{readMins} min read</span>
                               {isAdmin && (
                                 <Link
@@ -283,7 +300,11 @@ export default function DiaryPage({
                             </div>
                           </div>
 
-                          <h2 className="text-xl sm:text-2xl font-display font-bold text-on-surface tracking-tight mb-3">
+                          <h2
+                            className={`text-xl sm:text-2xl font-display font-bold text-on-surface tracking-tight ${
+                              entry.image_url || showBody ? "mb-3" : ""
+                            }`}
+                          >
                             {entry.title || formatDateUTC(entry.entry_date, { month: "short", day: "2-digit", year: "numeric" }, entry.entry_date)}
                           </h2>
 
@@ -299,15 +320,17 @@ export default function DiaryPage({
                             </div>
                           )}
 
-                          <div
-                            className={`text-on-surface-variant font-body-lg text-body-lg leading-relaxed whitespace-pre-line ${
-                              !isExpanded && (entry.content || "").length > 360 ? "line-clamp-4" : ""
-                            }`}
-                          >
-                            {entry.content}
-                          </div>
+                          {showBody && (
+                            <div
+                              className={`text-on-surface-variant font-body-lg text-body-lg leading-relaxed whitespace-pre-line ${
+                                !isExpanded && (entry.content || "").length > 360 ? "line-clamp-4" : ""
+                              }`}
+                            >
+                              {entry.content}
+                            </div>
+                          )}
 
-                          {(entry.content || "").length > 360 && (
+                          {showBody && (entry.content || "").length > 360 && (
                             <button
                               type="button"
                               onClick={() => toggleExpanded(entry.id)}
@@ -332,6 +355,7 @@ export default function DiaryPage({
             <div className="relative pl-6 sm:pl-8 border-l border-outline-variant/30 space-y-8">
               {entries.map((entry) => {
                 const isExpanded = Boolean(expandedMap[entry.id]);
+                const showBody = hasDistinctDiaryBody(entry);
                 const wordCount = (entry.content || "").trim().split(/\s+/).filter(Boolean).length;
                 const readMins = Math.max(1, Math.ceil(wordCount / 200));
 
@@ -342,17 +366,17 @@ export default function DiaryPage({
                   >
                     <span className="absolute -left-[31px] sm:-left-[39px] top-7 w-3.5 h-3.5 rounded-full bg-secondary ring-4 ring-surface" />
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                      <div className="flex items-center gap-2.5 text-xs font-code">
-                        <span className="px-2.5 py-1 rounded-md bg-primary/10 border border-primary/25 text-primary font-semibold">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-code">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-primary/10 border border-primary/25 text-primary font-semibold whitespace-nowrap leading-none">
                           {formatDateUTC(entry.entry_date, { month: "short", day: "2-digit", year: "numeric" }, entry.entry_date)}
                         </span>
                         {(entry as any).topic_tag && (
-                          <span className="px-2.5 py-1 rounded-md bg-surface-container border border-outline-variant/30 text-on-surface-variant">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-surface-container border border-outline-variant/30 text-on-surface-variant whitespace-nowrap leading-none">
                             {(entry as any).topic_tag}
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 text-xs font-code text-outline">
+                      <div className="flex items-center gap-3 text-xs font-code text-outline whitespace-nowrap">
                         <span>{readMins} min read</span>
                         {isAdmin && (
                           <Link
@@ -365,7 +389,11 @@ export default function DiaryPage({
                       </div>
                     </div>
 
-                    <h2 className="text-xl sm:text-2xl font-display font-bold text-on-surface tracking-tight mb-3">
+                    <h2
+                      className={`text-xl sm:text-2xl font-display font-bold text-on-surface tracking-tight ${
+                        entry.image_url || showBody ? "mb-3" : ""
+                      }`}
+                    >
                       {entry.title || formatDateUTC(entry.entry_date, { month: "short", day: "2-digit", year: "numeric" }, entry.entry_date)}
                     </h2>
 
@@ -381,15 +409,17 @@ export default function DiaryPage({
                       </div>
                     )}
 
-                    <div
-                      className={`text-on-surface-variant font-body-lg text-body-lg leading-relaxed whitespace-pre-line ${
-                        !isExpanded && (entry.content || "").length > 360 ? "line-clamp-4" : ""
-                      }`}
-                    >
-                      {entry.content}
-                    </div>
+                    {showBody && (
+                      <div
+                        className={`text-on-surface-variant font-body-lg text-body-lg leading-relaxed whitespace-pre-line ${
+                          !isExpanded && (entry.content || "").length > 360 ? "line-clamp-4" : ""
+                        }`}
+                      >
+                        {entry.content}
+                      </div>
+                    )}
 
-                    {(entry.content || "").length > 360 && (
+                    {showBody && (entry.content || "").length > 360 && (
                       <button
                         type="button"
                         onClick={() => toggleExpanded(entry.id)}

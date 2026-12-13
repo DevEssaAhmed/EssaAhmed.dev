@@ -19,7 +19,7 @@ export default function TalksPage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="w-full max-w-[1080px] mx-auto px-6 pt-16 pb-24 flex-1"
+        className="page-shell flex-1"
       >
         <section className="max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 text-secondary text-label-sm font-label-sm uppercase tracking-wider mb-5">

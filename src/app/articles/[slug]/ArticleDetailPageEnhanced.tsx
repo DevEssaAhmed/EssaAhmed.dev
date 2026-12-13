@@ -152,7 +152,7 @@ const ArticleDetailPageEnhanced = ({
       <ReadingProgressBar />
       <Navigation />
 
-      <main id="main-content" tabIndex={-1} className="max-w-[1080px] w-full mx-auto px-4 sm:px-6 pt-10 pb-20">
+      <main id="main-content" tabIndex={-1} className="page-shell">
         {/* Top navigation bar: Back to Articles link & Admin Edit button */}
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-4 mb-8">
           <Link

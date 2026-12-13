@@ -148,7 +148,7 @@ export default function LabPage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="max-w-[1080px] w-full mx-auto px-6 pt-12 md:pt-16 pb-20 space-y-12"
+        className="page-shell space-y-12"
       >
         {/* 1. HEADER & SCENARIO PRESETS */}
         <header className="pb-8 border-b border-outline-variant/30 space-y-6">
@@ -238,32 +238,32 @@ export default function LabPage() {
         <section aria-label="Simulation parameters and lead-time distribution">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
             {/* Left Parameter Controls */}
-            <div className="lg:col-span-5 rounded-2xl card-elevated border p-6 space-y-5">
-              <div className="flex items-center justify-between border-b border-outline-variant/25 pb-3.5">
-                <div className="flex items-center gap-2">
+            <div className="lg:col-span-5 rounded-2xl card-elevated border p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-outline-variant/25 pb-3.5">
+                <div className="flex items-center gap-2 min-w-0">
                   <SlidersHorizontal
-                    className="w-4 h-4 text-primary"
+                    className="w-4 h-4 text-primary shrink-0"
                     aria-hidden="true"
                   />
-                  <h2 className="font-display text-sm font-semibold text-on-surface">
+                  <h2 className="font-display text-sm font-semibold text-on-surface whitespace-nowrap">
                     SKU &amp; Supplier Parameters
                   </h2>
                 </div>
-                <span className="font-code text-[11px] text-outline">
+                <span className="font-code text-[11px] text-outline whitespace-nowrap shrink-0">
                   Stochastic ROP
                 </span>
               </div>
 
               {/* Avg Daily Demand */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs">
                   <label
                     htmlFor="slider-demand-mean"
                     className="font-medium text-on-surface"
                   >
                     Avg Daily Demand (d&#772;)
                   </label>
-                  <span className="font-code font-semibold text-on-surface tabular-nums">
+                  <span className="font-code font-semibold text-on-surface tabular-nums whitespace-nowrap">
                     {inputs.avgDailyDemand} units/day
                   </span>
                 </div>
@@ -284,14 +284,14 @@ export default function LabPage() {
 
               {/* Demand Std Dev */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs">
                   <label
                     htmlFor="slider-demand-std"
                     className="font-medium text-on-surface"
                   >
                     Daily Demand Volatility (&sigma;_d)
                   </label>
-                  <span className="font-code font-semibold text-primary tabular-nums">
+                  <span className="font-code font-semibold text-primary tabular-nums whitespace-nowrap">
                     &plusmn;{inputs.demandStdDev} units ({demandCvPct}% CV)
                   </span>
                 </div>
@@ -312,14 +312,14 @@ export default function LabPage() {
 
               {/* Avg Supplier Lead Time */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs">
                   <label
                     htmlFor="slider-lt-mean"
                     className="font-medium text-on-surface"
                   >
                     Mean Supplier Lead Time (L&#772;)
                   </label>
-                  <span className="font-code font-semibold text-on-surface tabular-nums">
+                  <span className="font-code font-semibold text-on-surface tabular-nums whitespace-nowrap">
                     {inputs.avgLeadTimeDays} days
                   </span>
                 </div>
@@ -340,14 +340,14 @@ export default function LabPage() {
 
               {/* Lead Time Std Dev */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs">
                   <label
                     htmlFor="slider-lt-std"
                     className="font-medium text-on-surface"
                   >
                     Lead-Time Std Dev (&sigma;_L)
                   </label>
-                  <span className="font-code font-semibold text-secondary tabular-nums">
+                  <span className="font-code font-semibold text-secondary tabular-nums whitespace-nowrap">
                     &plusmn;{inputs.leadTimeStdDevDays.toFixed(1)} days
                   </span>
                 </div>
@@ -613,14 +613,14 @@ export default function LabPage() {
             {/* Risk Driver Decomposition */}
             <div className="lg:col-span-6 rounded-2xl card-elevated border p-6 flex flex-col justify-between space-y-6">
               <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-secondary" aria-hidden="true" />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Activity className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
                     <h3 className="font-display text-base font-semibold text-on-surface">
                       Variance Attribution (L&middot;&sigma;_d&sup2; vs d&#772;&sup2;&middot;&sigma;_L&sup2;)
                     </h3>
                   </div>
-                  <span className="font-code text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-surface-container border border-outline-variant/35 text-on-surface-variant">
+                  <span className="font-code text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-surface-container border border-outline-variant/35 text-on-surface-variant whitespace-nowrap shrink-0">
                     {metrics.dominantDriver === "lead_time"
                       ? "Lead-Time Driven"
                       : metrics.dominantDriver === "demand"
@@ -666,7 +666,9 @@ export default function LabPage() {
                       Lever A · Stabilize Supplier SLA
                     </div>
                     <div className="font-display text-sm font-semibold text-on-surface">
-                      Cut &sigma;_L by {metrics.leadTimeReductionSavings.appliedDeltaDays.toFixed(1)}d
+                      <span>Cut </span>
+                      <span className="font-code tracking-normal">&sigma;_L</span>
+                      <span> by {metrics.leadTimeReductionSavings.appliedDeltaDays.toFixed(1)}d</span>
                     </div>
                     <div className="font-code text-xs text-secondary font-semibold tabular-nums">
                       Saves {formatUnits(metrics.leadTimeReductionSavings.deltaUnits)}u (
@@ -681,7 +683,9 @@ export default function LabPage() {
                       Lever B · Sharpen Forecast
                     </div>
                     <div className="font-display text-sm font-semibold text-on-surface">
-                      Cut &sigma;_d by 20%
+                      <span>Cut </span>
+                      <span className="font-code tracking-normal">&sigma;_d</span>
+                      <span> by 20%</span>
                     </div>
                     <div className="font-code text-xs text-primary font-semibold tabular-nums">
                       Saves {formatUnits(metrics.demandReductionSavings.deltaUnits)}u (

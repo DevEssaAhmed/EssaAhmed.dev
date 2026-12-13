@@ -6,6 +6,7 @@ import "../index.css";
 import Providers from "./providers";
 import GTMProvider from "@/components/gtm-provider";
 import GTMPageView from "@/components/gtm-pageview";
+import { GTM_ID } from "@/lib/gtm";
 import { buildDynamicOgUrl } from "@/lib/metadata";
 import { getPublicSiteShellData } from "@/lib/site-data";
 
@@ -170,6 +171,12 @@ export default async function RootLayout({
           {children}
           <GTMProvider />
         </Providers>
+        <noscript
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe>`,
+          }}
+        />
       </body>
     </html>
   );

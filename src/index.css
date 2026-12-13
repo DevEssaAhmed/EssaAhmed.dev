@@ -112,20 +112,20 @@
 
     /* Stitch RGB channel tokens for Dark Mode */
     --stitch-background: 19 19 21; /* #131315 */
-    --stitch-on-background: 229 225 228; /* #E5E1E4 */
+    --stitch-on-background: 242 243 248; /* #F2F3F8 */
     --stitch-surface: 19 19 21; /* #131315 */
     --stitch-surface-dim: 19 19 21; /* #131315 */
     --stitch-surface-bright: 57 57 59; /* #39393B */
     --stitch-surface-container-lowest: 14 14 16; /* #0E0E10 */
-    --stitch-surface-container-low: 28 27 29; /* #1C1B1D */
-    --stitch-surface-container: 32 31 34; /* #201F22 */
-    --stitch-surface-container-high: 42 42 44; /* #2A2A2C */
+    --stitch-surface-container-low: 30 31 36; /* #1E1F24 */
+    --stitch-surface-container: 38 40 46; /* #26282E */
+    --stitch-surface-container-high: 49 52 60; /* #31343C */
     --stitch-surface-container-highest: 53 52 55; /* #353437 */
     --stitch-surface-variant: 53 52 55; /* #353437 */
-    --stitch-on-surface: 229 225 228; /* #E5E1E4 */
+    --stitch-on-surface: 242 243 248; /* #F2F3F8 */
     --stitch-on-surface-variant: 194 198 214; /* #C2C6D6 */
-    --stitch-outline: 140 144 159; /* #8C909F */
-    --stitch-outline-variant: 66 71 84; /* #424754 */
+    --stitch-outline: 166 174 193; /* #A6AEC1 */
+    --stitch-outline-variant: 88 94 110; /* #585E6E */
 
     --stitch-primary: 173 198 255; /* #ADC6FF */
     --stitch-on-primary: 0 46 106; /* #002E6A */
@@ -158,26 +158,26 @@
     --stitch-on-error: 105 0 5; /* #690005 */
     --stitch-error-container: 147 0 10; /* #93000A */
     --stitch-on-error-container: 255 218 214; /* #FFDAD6 */
-    --stitch-inverse-surface: 229 225 228; /* #E5E1E4 */
+    --stitch-inverse-surface: 242 243 248; /* #F2F3F8 */
     --stitch-inverse-on-surface: 49 48 50; /* #313032 */
     --stitch-inverse-primary: 0 90 194; /* #005AC2 */
     --stitch-surface-tint: 173 198 255; /* #ADC6FF */
 
     /* Standard shadcn HSL variables (Dark Mode) */
     --background: 240 5% 8%;
-    --foreground: 300 6% 90%;
+    --foreground: 230 30% 96%;
     --card: 270 3% 11%;
-    --card-foreground: 300 6% 90%;
+    --card-foreground: 230 30% 96%;
     --popover: 270 3% 11%;
-    --popover-foreground: 300 6% 90%;
+    --popover-foreground: 230 30% 96%;
     --primary: 217 100% 84%;
     --primary-foreground: 214 100% 21%;
     --secondary: 260 4% 16%;
-    --secondary-foreground: 300 6% 90%;
+    --secondary-foreground: 230 30% 96%;
     --muted: 260 4% 16%;
     --muted-foreground: 228 19% 80%;
     --accent: 260 4% 16%;
-    --accent-foreground: 300 6% 90%;
+    --accent-foreground: 230 30% 96%;
     --destructive: 6 100% 84%;
     --destructive-foreground: 0 100% 20%;
     --border: 223 12% 29%;
@@ -185,11 +185,11 @@
     --ring: 217 100% 84%;
 
     --sidebar-background: 270 3% 11%;
-    --sidebar-foreground: 300 6% 90%;
+    --sidebar-foreground: 230 30% 96%;
     --sidebar-primary: 217 100% 84%;
     --sidebar-primary-foreground: 214 100% 21%;
     --sidebar-accent: 260 4% 16%;
-    --sidebar-accent-foreground: 300 6% 90%;
+    --sidebar-accent-foreground: 230 30% 96%;
     --sidebar-border: 223 12% 29%;
     --sidebar-ring: 217 100% 84%;
   }
@@ -291,6 +291,42 @@
   scrollbar-width: none;
 }
 
+.subtle-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--stitch-outline-variant) / 0.55) transparent;
+}
+
+.subtle-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgb(var(--stitch-outline-variant) / 0.55);
+  border-radius: 9999px;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(var(--stitch-outline) / 0.75);
+}
+
+.dark .subtle-scrollbar {
+  color-scheme: dark;
+  scrollbar-color: rgb(var(--stitch-outline-variant) / 0.65) transparent;
+}
+
+.dark .subtle-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgb(var(--stitch-outline-variant) / 0.65);
+}
+
+.dark .subtle-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(var(--stitch-outline) / 0.85);
+}
+
 /* Custom Leaflet Theme Styling */
 .leaflet-container {
   font-family: var(--font-inter), "Inter", sans-serif !important;
@@ -378,7 +414,13 @@
 }
 
 .animate-page-enter {
-  animation: page-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: page-enter 180ms ease-out;
+}
+
+@supports not (view-transition-name: none) {
+  .route-content {
+    animation: page-enter 180ms ease-out;
+  }
 }
 
 .animate-fade-in {
@@ -399,6 +441,7 @@
 
 /* Adaptive Light/Dark Surfaces & Card Micro-Interactions */
 .card-elevated {
+  border-radius: 1rem;
   background-color: rgb(var(--stitch-surface-container-lowest) / 0.94);
   border-color: rgb(var(--stitch-outline-variant) / 0.6);
   box-shadow:
@@ -409,7 +452,7 @@
 
 .dark .card-elevated {
   background-color: rgb(var(--stitch-surface-container-low));
-  border-color: rgb(var(--stitch-outline-variant) / 0.3);
+  border-color: rgb(var(--stitch-outline-variant) / 0.52);
   box-shadow:
     0 12px 32px -8px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
@@ -424,7 +467,7 @@
 }
 
 @media (hover: hover) {
-  .card-interactive:hover {
+  .card-interactive:is(:hover, :focus-within) {
     transform: translateY(-3px);
     border-color: rgb(var(--stitch-primary) / 0.45);
     box-shadow:
@@ -432,7 +475,7 @@
       0 4px 12px -2px rgba(24, 24, 27, 0.06);
   }
 
-  .dark .card-interactive:hover {
+  .dark .card-interactive:is(:hover, :focus-within) {
     border-color: rgb(var(--stitch-outline-variant) / 0.7);
     box-shadow:
       0 16px 36px -8px rgba(0, 0, 0, 0.6),
@@ -560,17 +603,157 @@
   );
 }
 
-@keyframes signal-flow {
-  from {
-    stroke-dashoffset: 24;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+/* Public page layout and controls */
+.page-shell,
+.home-section {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 5vw, 1.5rem);
+  padding-block: clamp(2.75rem, 6vw, 4rem);
 }
 
-.animate-signal-flow {
-  animation: signal-flow 1.4s linear infinite;
+.home-section:not(:first-child) {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  scroll-margin-top: 5rem;
+}
+
+.action-link {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: rgb(var(--stitch-on-surface));
+  color: rgb(var(--stitch-surface));
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.09);
+  transition: translate 160ms ease-out, opacity 160ms, background-color 220ms, color 220ms;
+}
+
+.action-link.secondary-action {
+  background: rgb(var(--stitch-surface-container-low));
+  color: rgb(var(--stitch-on-surface));
+  border: 1px solid rgb(var(--stitch-outline-variant) / 0.65);
+}
+
+.action-link.inverse-action {
+  background: #faf9f6;
+  color: #0f172a;
+}
+
+.action-link:focus-visible {
+  outline: 2px solid rgb(var(--stitch-primary));
+  outline-offset: 3px;
+}
+
+.action-link:hover { opacity: 0.92; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .action-link:hover:not(:active) {
+    translate: var(--pull-x, 0px) var(--pull-y, 0px);
+  }
+  .project-preview img { transition: scale 450ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .card-interactive:is(:hover, :focus-within) .project-preview img { scale: 1.035; }
+}
+
+/* The colored connectors run in sequence, independent of the selected stage. */
+.pipeline { container-type: inline-size; }
+.pipeline-grid { background-color: rgb(var(--stitch-surface-container-low) / 0.6); }
+.pipeline-step { --signal: var(--stitch-primary); }
+.pipeline-step:nth-child(2) { --signal: var(--stitch-secondary); }
+.pipeline-step:nth-child(3) { --signal: var(--stitch-tertiary); }
+
+.pipeline-node {
+  border-color: rgb(var(--stitch-outline-variant) / 0.54);
+  background: rgb(var(--stitch-surface-container-lowest));
+  transition: box-shadow 180ms, border-color 180ms, background-color 180ms;
+}
+
+.dark .pipeline-node { background-color: rgb(var(--stitch-surface-container)); }
+
+.pipeline-node[aria-pressed="true"] {
+  border-color: rgb(var(--signal) / 0.72);
+  background-image: linear-gradient(110deg, rgb(var(--signal) / 0.10), transparent 75%);
+  box-shadow: inset 3px 0 rgb(var(--signal)), 0 5px 16px -6px rgb(var(--signal) / 0.32);
+}
+
+.pipeline-connector {
+  position: relative;
+  width: 2px;
+  height: 1.5rem;
+  margin-left: 30px;
+  background: rgb(var(--signal) / 0.35);
+}
+
+.pipeline-connector::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(var(--signal));
+  box-shadow: 0 0 8px rgb(var(--signal) / 0.75);
+  transform: translateY(-50%);
+}
+
+.pipeline-trace {
+  box-shadow: inset 0 4px 14px rgb(0 0 0 / 0.32);
+}
+
+@container (max-width: 305px) {
+  .pipeline-trace { padding-inline: 0.75rem; }
+  .pipeline-trace dd:first-of-type,
+  .pipeline-trace dd:last-of-type { min-height: 2lh; }
+}
+
+@media (max-width: 639px) {
+  .pipeline-connector { margin-left: 24px; height: 1rem; }
+}
+
+@keyframes signal-flow {
+  0%, 42%, 100% { opacity: 0; }
+  0% { top: 0; }
+  8%, 34% { opacity: 1; }
+  42%, 100% { top: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pipeline-connector::before { animation: signal-flow 2.4s ease-in-out infinite; }
+  .pipeline-step:nth-child(2) .pipeline-connector::before { animation-delay: -1.2s; }
+  .pipeline-readout { animation: fade-in 160ms ease-out; }
+}
+
+html.switching-theme,
+.switching-theme * {
+  transition-duration: 0s !important;
+}
+
+.switching-theme::view-transition-old(root),
+.switching-theme::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+
+::view-transition-group(portfolio-page),
+::view-transition-old(portfolio-page),
+::view-transition-new(portfolio-page) {
+  animation-duration: 180ms;
+}
+
+::view-transition-group(nav-indicator) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
 }
 
 /* Interactive Systems Lab Slider Controls */
@@ -878,11 +1061,10 @@
     scroll-behavior: auto !important;
   }
 
-  .animate-page-enter,
+  .route-content,
   .animate-fade-in,
-  .animate-signal-flow,
   .card-interactive,
-  .card-interactive:hover {
+  .card-interactive:is(:hover, :focus-within) {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;

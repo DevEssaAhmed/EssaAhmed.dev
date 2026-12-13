@@ -16,9 +16,19 @@ interface InteractiveTravelMapProps {
   countriesCount: number;
 }
 
-const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const TILE_ATTRIBUTION =
+const CARTO_API_KEY = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim() || "";
+const FALLBACK_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const FALLBACK_TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
+const CARTO_TILE_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+
+function getCartoTileUrl(isDark: boolean): string {
+  const encodedKey = encodeURIComponent(CARTO_API_KEY);
+  return isDark
+    ? `https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${encodedKey}`
+    : `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodedKey}`;
+}
 
 function computeCurvedArc(
   start: [number, number],
@@ -58,6 +68,8 @@ function InteractiveTravelMapComponent({
 }: InteractiveTravelMapProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<any>(null);
+  const tileLayerRef = useRef<any>(null);
+  const usingFallbackTilesRef = useRef(false);
   const markersLayerRef = useRef<any>(null);
   const arcsLayerRef = useRef<any>(null);
   const leafletRef = useRef<any>(null);
@@ -85,7 +97,8 @@ function InteractiveTravelMapComponent({
     return () => observer.disconnect();
   }, []);
 
-  // Initialize Leaflet with OpenStreetMap tiles, which do not require an API key.
+  // Initialize Leaflet with CARTO basemaps (Voyager light / Dark Matter dark) when API key is configured,
+  // falling back to OpenStreetMap tiles otherwise.
   useEffect(() => {
     let isMounted = true;
     let invalidateTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -115,16 +128,42 @@ function InteractiveTravelMapComponent({
         attributionControl: true,
       });
 
-      const tileLayer = L.tileLayer(TILE_URL, {
-        attribution: TILE_ATTRIBUTION,
-        maxZoom: 19,
-      });
+      const initialIsDark = document.documentElement.classList.contains("dark");
+      const hasCartoKey = CARTO_API_KEY.length > 0;
+      usingFallbackTilesRef.current = !hasCartoKey;
+
+      const tileLayer = L.tileLayer(
+        hasCartoKey ? getCartoTileUrl(initialIsDark) : FALLBACK_TILE_URL,
+        {
+          attribution: hasCartoKey
+            ? CARTO_TILE_ATTRIBUTION
+            : FALLBACK_TILE_ATTRIBUTION,
+          maxZoom: 19,
+        }
+      );
+
+      if (hasCartoKey) {
+        let consecutiveTileErrors = 0;
+        tileLayer.on("tileload", () => {
+          consecutiveTileErrors = 0;
+        });
+        tileLayer.on("tileerror", () => {
+          if (usingFallbackTilesRef.current) return;
+          consecutiveTileErrors += 1;
+          if (consecutiveTileErrors >= 3) {
+            usingFallbackTilesRef.current = true;
+            tileLayer.setUrl(FALLBACK_TILE_URL);
+          }
+        });
+      }
+
       tileLayer.addTo(map);
 
       const arcsLayer = L.layerGroup().addTo(map);
       const markersLayer = L.layerGroup().addTo(map);
 
       mapInstanceRef.current = map;
+      tileLayerRef.current = tileLayer;
       arcsLayerRef.current = arcsLayer;
       markersLayerRef.current = markersLayer;
 
@@ -159,12 +198,23 @@ function InteractiveTravelMapComponent({
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
       }
+      tileLayerRef.current = null;
+      usingFallbackTilesRef.current = false;
       arcsLayerRef.current = null;
       markersLayerRef.current = null;
       setMapReady(false);
       setMapError(false);
     };
   }, []);
+
+  // Switch between CARTO Voyager (light) and Dark Matter (dark) when theme toggles
+  useEffect(() => {
+    if (!mapReady || !CARTO_API_KEY || usingFallbackTilesRef.current) return;
+    const tileLayer = tileLayerRef.current;
+    if (!tileLayer) return;
+
+    tileLayer.setUrl(getCartoTileUrl(isDarkTheme));
+  }, [mapReady, isDarkTheme]);
 
   // Keep Leaflet's viewport in sync when the responsive map container changes size.
   useEffect(() => {

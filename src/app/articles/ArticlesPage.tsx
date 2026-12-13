@@ -66,7 +66,7 @@ export default function ArticlesPage({ initialArticles = [] }: ArticlesPageProps
     <div className="min-h-screen bg-surface text-on-surface selection:bg-primary/30 selection:text-primary flex flex-col justify-between transition-colors duration-200">
       <Navigation />
 
-      <main id="main-content" tabIndex={-1} className="max-w-[1080px] w-full mx-auto px-6 py-12 md:py-16">
+      <main id="main-content" tabIndex={-1} className="page-shell">
         {/* SECTION 1: HERO & FILTER BAR */}
         <section className="pb-8 border-b border-outline-variant/30">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">

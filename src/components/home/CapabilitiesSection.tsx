@@ -78,7 +78,7 @@ const CapabilitiesSection = () => {
   const [activeTrack, setActiveTrack] = useState<number | null>(null);
 
   return (
-    <section className="max-w-[1080px] mx-auto py-16 md:py-20 px-6">
+    <section className="home-section">
       <ScrollReveal>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-outline-variant/30 mb-10 gap-4">
           <div>

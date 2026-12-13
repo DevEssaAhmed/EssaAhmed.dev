@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useState, useEffect, useCallback, useMemo } from "react";
+import { Action } from "@/components/ui/Action";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
@@ -20,6 +21,7 @@ const MarkdownRenderer = dynamic(
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getProjectTags } from "@/lib/tagUtils";
+import { formatDisplayTag } from "@/lib/clean-markdown";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatDateUTC } from "@/lib/date";
 import {
@@ -151,6 +153,20 @@ const ProjectDetailPage = ({
     return getCleanProjectMarkdown(project, uniqueImages);
   }, [project, renderedBody, uniqueImages]);
 
+  const formattedProjectTags = useMemo(() => {
+    const seen = new Set<string>();
+    const result: Array<{ id: string; label: string }> = [];
+    for (const tag of projectTags) {
+      const label = formatDisplayTag(tag?.name ?? "");
+      if (!label) continue;
+      const key = label.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push({ id: String(tag?.id || label), label });
+    }
+    return result;
+  }, [projectTags]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-surface text-on-surface flex flex-col justify-between transition-colors duration-200">
@@ -179,13 +195,12 @@ const ProjectDetailPage = ({
             <p className="text-sm text-on-surface-variant leading-relaxed">
               The requested project case study could not be found or may have been moved.
             </p>
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-on-surface text-surface text-xs font-semibold hover:opacity-90 transition-all"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Back to Projects</span>
-            </Link>
+            <Action>
+              <Link href="/projects">
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Projects</span>
+              </Link>
+            </Action>
           </div>
         </main>
         <OptimizedFooter />
@@ -203,7 +218,7 @@ const ProjectDetailPage = ({
     <div className="min-h-screen bg-surface text-on-surface selection:bg-primary/30 selection:text-primary flex flex-col justify-between transition-colors duration-200">
       <Navigation />
 
-      <main id="main-content" tabIndex={-1} className="max-w-[1080px] w-full mx-auto px-4 sm:px-6 pt-10 pb-20">
+      <main id="main-content" tabIndex={-1} className="page-shell">
         {/* Top Breadcrumb & Authenticated Edit Action */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <Link
@@ -254,14 +269,14 @@ const ProjectDetailPage = ({
           </h1>
 
           {/* Tags Row */}
-          {projectTags.length > 0 && (
+          {formattedProjectTags.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              {projectTags.map((tag: any) => (
+              {formattedProjectTags.map((tag) => (
                 <span
-                  key={tag.id || tag.name}
-                  className="px-2.5 py-1 rounded-md bg-surface-container border border-outline-variant/30 text-on-surface-variant text-xs font-code"
+                  key={tag.id}
+                  className="px-2.5 py-1 rounded-md bg-surface-container border border-outline-variant/30 text-on-surface-variant text-xs font-code whitespace-nowrap"
                 >
-                  {tag.name}
+                  {tag.label}
                 </span>
               ))}
             </div>
@@ -289,26 +304,20 @@ const ProjectDetailPage = ({
             )}
 
             {project.demo_url && (
-              <a
-                href={project.demo_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-full bg-on-surface text-surface text-xs font-semibold hover:opacity-90 transition-all inline-flex items-center gap-2"
-              >
-                <span>Live Demo / Dashboard</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
+              <Action>
+                <a href={project.demo_url} target="_blank" rel="noopener noreferrer">
+                  <span>Live Demo / Dashboard</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </Action>
             )}
             {project.github_url && (
-              <a
-                href={project.github_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-full bg-surface-container border border-outline-variant/30 text-on-surface text-xs font-medium hover:bg-surface-container-high transition-all inline-flex items-center gap-1.5"
-              >
-                <Code2 className="w-4 h-4" />
-                <span>Source Code</span>
-              </a>
+              <Action variant="secondary">
+                <a href={project.github_url} target="_blank" rel="noopener noreferrer">
+                  <Code2 className="w-4 h-4" />
+                  <span>Source Code</span>
+                </a>
+              </Action>
             )}
             <button
               type="button"

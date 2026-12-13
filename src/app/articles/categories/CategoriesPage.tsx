@@ -30,7 +30,7 @@ const CategoriesPage = ({ initialCategories = [] }: CategoriesPageProps) => {
   return (
     <div className="min-h-screen bg-surface text-on-surface flex flex-col justify-between transition-colors duration-200">
       <Navigation />
-      <main id="main-content" tabIndex={-1} className="max-w-[1080px] w-full mx-auto px-6 py-12 md:py-16 flex-1">
+      <main id="main-content" tabIndex={-1} className="page-shell flex-1">
         <div className="pb-8 border-b border-outline-variant/30 mb-10">
           <div className="flex flex-wrap items-center gap-3 mb-2">
             <span className="font-code text-xs uppercase tracking-[0.14em] text-outline">

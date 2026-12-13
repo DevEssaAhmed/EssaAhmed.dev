@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 
 interface ScrollRevealProps {
   children: ReactNode;
@@ -14,12 +14,13 @@ export function ScrollReveal({
   className = "",
   delay = 0,
 }: ScrollRevealProps) {
+  const reducedMotion = useReducedMotion();
   return (
     <m.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={reducedMotion ? false : { opacity: 0.86, y: 8 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: reducedMotion ? 0 : 0.32, delay: reducedMotion ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}

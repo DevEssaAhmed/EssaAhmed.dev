@@ -54,6 +54,10 @@ export function normalizePublicProfile(raw: any): PublicProfile {
   return {
     ...DEFAULT_PUBLIC_PROFILE,
     ...raw,
+    name:
+      typeof raw.name === "string" && raw.name.trim()
+        ? raw.name.trim()
+        : DEFAULT_PUBLIC_PROFILE.name,
     title:
       !raw.title || raw.title === "BI Analyst"
         ? DEFAULT_PUBLIC_PROFILE.title

@@ -126,3 +126,43 @@ export function formatDisplayTag(tag: string): string {
 
   return trimmed;
 }
+
+/**
+ * Selects a compact set of project card tags that fits cleanly on a single row
+ * alongside the "+N" overflow pill without orphaning badges onto a second line.
+ */
+export function selectCardTags(
+  tags: string[],
+  maxCount = 3,
+  maxChars = 24
+): { visibleTags: string[]; overflowCount: number } {
+  const unique: string[] = [];
+  const seen = new Set<string>();
+
+  for (const raw of tags) {
+    const formatted = formatDisplayTag(raw);
+    if (!formatted) continue;
+    const key = formatted.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(formatted);
+  }
+
+  const visibleTags: string[] = [];
+  let charTotal = 0;
+
+  for (const tag of unique) {
+    if (visibleTags.length >= maxCount) break;
+    const nextTotal = charTotal + tag.length + (visibleTags.length > 0 ? 4 : 0);
+    if (visibleTags.length >= 2 && nextTotal > maxChars) {
+      break;
+    }
+    visibleTags.push(tag);
+    charTotal = nextTotal;
+  }
+
+  return {
+    visibleTags,
+    overflowCount: Math.max(0, unique.length - visibleTags.length),
+  };
+}

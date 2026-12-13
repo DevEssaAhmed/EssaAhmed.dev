@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback, memo, useRef } from "react";
+import { ViewTransition, useState, useEffect, useMemo, useCallback, memo, useRef } from "react";
 import { createPortal } from "react-dom";
+import { Action } from "@/components/ui/Action";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { HashLink } from "@/lib/hash-link-compat";
@@ -67,6 +68,14 @@ type CmdActionItem = {
   kind?: "action" | "nav" | "article" | "project";
   action?: () => void;
 };
+
+function NavIndicator() {
+  return (
+    <ViewTransition name="nav-indicator" share="auto" default="none">
+      <span aria-hidden="true" className="absolute inset-0 bg-surface-container-low dark:bg-surface-container-high border border-outline-variant/50 rounded-full shadow-sm" />
+    </ViewTransition>
+  );
+}
 
 const Navigation = memo(() => {
   const [isOpen, setIsOpen] = useState(false);
@@ -475,7 +484,7 @@ const Navigation = memo(() => {
                   ESC
                 </kbd>
               </div>
-              <div className="max-h-80 overflow-y-auto overscroll-contain p-2 space-y-2">
+              <div className="max-h-80 overflow-y-auto overscroll-contain subtle-scrollbar p-2 space-y-2">
                 {searchLoading && !searchLoaded && (
                   <div className="px-3 py-1.5 text-[11px] font-mono text-on-surface-variant">
                     Indexing articles &amp; projects...
@@ -602,15 +611,15 @@ const Navigation = memo(() => {
                   aria-modal="true"
                 >
                   <div className="flex flex-col h-full justify-between">
-                    <div className="flex items-center justify-between p-5 border-b border-outline-variant/30 bg-surface-container-low shrink-0">
-                      <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-between gap-2 p-4 border-b border-outline-variant/30 bg-surface-container-low shrink-0">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <BrandMark />
-                        <div>
-                          <div className="font-display font-semibold text-on-surface text-sm">
-                            {profile?.name || "Essa Ahmed"}
+                        <div className="min-w-0">
+                          <div className="font-display font-semibold text-on-surface text-sm truncate">
+                            {(profile?.name || "Essa Ahmed").trim()}
                           </div>
-                          <div className="text-[11px] font-mono text-on-surface-variant">
-                            Automation · S&OP · Analytics
+                          <div className="text-[10px] font-mono tracking-tight text-on-surface-variant truncate">
+                            Automation · S&amp;OP · Analytics
                           </div>
                         </div>
                       </div>
@@ -618,14 +627,14 @@ const Navigation = memo(() => {
                         variant="ghost"
                         size="icon"
                         onClick={() => setIsOpen(false)}
-                        className="h-11 w-11 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface"
+                        className="h-11 w-11 shrink-0 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface"
                         aria-label="Close navigation menu"
                       >
                         <X className="w-5 h-5" />
                       </Button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1.5">
+                    <div className="flex-1 overflow-y-auto subtle-scrollbar py-4 px-3 space-y-1.5">
                       <div className="text-[10px] font-mono font-semibold text-outline uppercase tracking-widest px-3 py-2">
                         Navigation
                       </div>
@@ -696,19 +705,19 @@ const Navigation = memo(() => {
                     </div>
 
                     <div className="p-4 border-t border-outline-variant/30 bg-surface-container-low space-y-2 shrink-0">
-                      <HashLink
-                        smooth
-                        to="/#contact"
-                        className="block"
-                        onClick={() => setIsOpen(false)}
+                      <Button
+                        asChild
+                        size="default"
+                        className="w-full bg-on-surface hover:opacity-90 text-surface rounded-xl font-semibold transition-all"
                       >
-                        <Button
-                          size="default"
-                          className="w-full bg-on-surface hover:opacity-90 text-surface rounded-xl font-semibold transition-all"
+                        <HashLink
+                          smooth
+                          to="/#contact"
+                          onClick={() => setIsOpen(false)}
                         >
                           Contact Me
-                        </Button>
-                      </HashLink>
+                        </HashLink>
+                      </Button>
                       {isAdmin && (
                         <Button
                           asChild
@@ -747,39 +756,33 @@ const Navigation = memo(() => {
           {/* Left: Dedicated Monogram & Identity */}
           <Link
             href="/"
-            className="flex items-center gap-3 min-w-[150px] group shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            className="flex items-center gap-3 min-w-0 group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             aria-label="Navigate to home page"
           >
             <BrandMark className="group-hover:border-primary/50 transition-colors" />
-            <span className="text-headline-sm font-display font-bold text-on-surface tracking-tight whitespace-nowrap">
+            <span className="hidden min-[380px]:block md:hidden lg:block truncate text-headline-sm font-display font-bold text-on-surface tracking-tight">
               {profile?.name || "Essa Ahmed"}
             </span>
           </Link>
 
           {/* Center: Spaced Navigation Links (Filtered by Published Content Availability) */}
-          <nav className="hidden md:flex items-center gap-3 lg:gap-6 text-label-md font-label-md">
+          <nav className="hidden md:flex items-center gap-1 lg:gap-5 text-label-md font-label-md">
             {navItems.map((item) => {
               const active = isActivePath(item.path);
               return (
                 <Link
                   key={item.name}
                   href={item.path}
-                  className="relative min-h-11 px-3.5 py-1.5 rounded-full transition-colors duration-150 flex items-center gap-1.5 text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                  className="relative isolate min-h-11 px-3.5 py-1.5 rounded-full transition-colors duration-150 flex items-center gap-1.5 text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                   aria-current={active ? "page" : undefined}
                 >
-                  {active && (
-                    <m.span
-                      layoutId="activeNavPill"
-                      className="absolute inset-0 bg-surface-container-low dark:bg-surface-container-high/90 border border-outline-variant/50 dark:border-outline-variant/30 rounded-full -z-10 shadow-sm"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
-                  )}
+                  {active && <NavIndicator />}
                   <span
-                    className={
+                    className={`relative z-10 ${
                       active
                         ? "text-on-surface font-semibold"
                         : "text-on-surface-variant hover:text-on-surface"
-                    }
+                    }`}
                   >
                     {item.name}
                   </span>
@@ -788,21 +791,15 @@ const Navigation = memo(() => {
             })}
             <details ref={aboutDetailsRef} className="group relative">
               <summary
-                className={`relative min-h-11 list-none cursor-pointer px-3.5 py-1.5 rounded-full transition-colors duration-150 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+                className={`relative isolate min-h-11 list-none cursor-pointer px-3.5 py-1.5 rounded-full transition-colors duration-150 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
                   isAboutActive
                     ? "text-on-surface font-semibold"
                     : "text-on-surface-variant hover:text-on-surface"
                 }`}
               >
-                {isAboutActive && (
-                  <m.span
-                    layoutId="activeNavPill"
-                    className="absolute inset-0 bg-surface-container-low dark:bg-surface-container-high/90 border border-outline-variant/50 dark:border-outline-variant/30 rounded-full -z-10 shadow-sm"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-                <span>About</span>
-                <ChevronDown className="w-3.5 h-3.5 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                {isAboutActive && <NavIndicator />}
+                <span className="relative z-10">About</span>
+                <ChevronDown className="relative z-10 w-3.5 h-3.5 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="absolute right-0 top-full z-50 mt-2 w-52 rounded-xl border border-outline-variant/60 dark:border-outline-variant/40 bg-surface-container-lowest dark:bg-surface-container-low p-1.5 shadow-xl animate-fade-in">
                 {aboutSubnav.map((item) => {
@@ -835,11 +832,13 @@ const Navigation = memo(() => {
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low dark:bg-surface-container hover:bg-surface-container-high border border-outline-variant/50 dark:border-outline-variant/30 text-on-surface-variant hover:text-on-surface text-label-sm font-code transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-surface-container-low dark:bg-surface-container hover:bg-surface-container-high border border-outline-variant/50 dark:border-outline-variant/30 text-on-surface-variant hover:text-on-surface text-label-sm font-code transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               aria-label="Open command palette (Cmd+K)"
             >
-              <Search className="w-4 h-4 text-on-surface-variant" />
-              <span>⌘K</span>
+              <Search className="w-4 h-4 text-on-surface-variant shrink-0" />
+              <kbd className="font-code text-[11px] leading-none tracking-tight text-on-surface-variant">
+                ⌘K
+              </kbd>
             </button>
 
             <m.button
@@ -869,15 +868,9 @@ const Navigation = memo(() => {
               </AnimatePresence>
             </m.button>
 
-            <HashLink
-              smooth
-              to="/#contact"
-              className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-            >
-              <span className="bg-on-surface text-surface font-display text-label-md font-semibold px-4 py-2 rounded-full hover:opacity-90 active:scale-[0.98] transition-all duration-150 inline-flex items-center whitespace-nowrap">
-                Contact Me
-              </span>
-            </HashLink>
+            <Action>
+              <HashLink smooth to="/#contact">Contact Me</HashLink>
+            </Action>
 
             {isAdmin && (
               <Link
